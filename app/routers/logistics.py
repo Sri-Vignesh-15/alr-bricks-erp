@@ -33,26 +33,23 @@ def add_customer(
     return db_cust
 
 
-@router.delete("/customers/{customer_id}")
-def delete_customer(
-    customer_id: int,
+@router.delete("/trips/{trip_id}")
+def delete_trip(
+    trip_id: int,
     db: Session = Depends(get_db),
     current_user=Depends(require_owner)
 ):
-    customer = db.query(models.Customer).filter(
-        models.Customer.id == customer_id
+    trip = db.query(models.TripLog).filter(
+        models.TripLog.id == trip_id
     ).first()
-    if not customer:
-        raise HTTPException(status_code=404, detail="Customer not found")
+    if not trip:
+        raise HTTPException(status_code=404, detail="Trip not found")
+    if trip.invoice_generated:
+        raise HTTPException(status_code=400, detail="Cannot delete an invoiced trip")
 
-    # Delete linked trips first
-    db.query(models.TripLog).filter(
-        models.TripLog.customer_id == customer_id
-    ).delete(synchronize_session=False)
-
-    db.delete(customer)
+    db.delete(trip)
     db.commit()
-    return {"message": f"Customer {customer.name} deleted"}
+    return {"message": f"Trip #{trip.id} deleted"}
 
 
 # ── Trips ─────────────────────────────────────────────────
