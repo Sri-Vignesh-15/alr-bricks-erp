@@ -113,7 +113,7 @@ class TripLogOut(BaseModel):
     from_location: Optional[str]
     to_location: Optional[str]
     invoice_generated: bool
-    customer: CustomerOut
+    customer: Optional[CustomerOut] = None
     class Config: from_attributes = True
 
 # --- Invoice ---

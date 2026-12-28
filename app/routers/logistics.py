@@ -32,6 +32,30 @@ def add_customer(
     db.refresh(db_cust)
     return db_cust
 
+@router.put("/customers/{customer_id}")
+def update_customer(customer_id: int, customer: schemas.CustomerCreate, db: Session = Depends(get_db)):
+    db_customer = db.query(models.Customer).filter(models.Customer.id == customer_id).first()
+    if not db_customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    db_customer.name = customer.name
+    db_customer.phone = customer.phone
+    db_customer.address = customer.address
+    db_customer.gst_number = customer.gst_number
+
+    db.commit()
+    db.refresh(db_customer)
+    return db_customer
+
+@router.delete("/customers/{customer_id}")
+def delete_customer(customer_id: int, db: Session = Depends(get_db)):
+    db_customer = db.query(models.Customer).filter(models.Customer.id == customer_id).first()
+    if not db_customer:
+        raise HTTPException(status_code=404, detail="Customer not found")
+
+    db.delete(db_customer)
+    db.commit()
+    return {"message": "Customer deleted successfully"}
 
 @router.delete("/trips/{trip_id}")
 def delete_trip(
